@@ -20,11 +20,11 @@ const teamMembers = [
     bio: "Miss. Varda Kalaburgi brings eight years of atelier experience in garment design, draping, and fine stitching, bridging the space between high-end craftsmanship and fashion education. Her belief is that a great designer must first be an exceptional craftsperson. As an educator, her mission is to demystify complex construction techniques for the next generation. She goes beyond teaching technique, mentoring aspiring designers to translate their creative ambition into technical precision, build industry-ready portfolios, and launch sustainable careers in fashion.",
   },
   {
-    id: "sanchita-vishwakarma",
-    name: "Miss. Sanchita Vishwakarma",
+    id: "harshada",
+    name: "Miss. Harshada",
     role: "Fashion Designer",
-    image: "/Images/about/designer.jpeg",
-    bio: "A fashion designer specializing in Western wear, she graduated from NIFT Hyderabad and brings 5.5 years of industry experience across export houses, artisan collaborations, and a women’s formal wear brand. At Tangerine, she combines contemporary aesthetics, thoughtful detailing, and a strong understanding of garment construction to create versatile, modern styles.",
+    image: "/Images/about/harshada_Design.png",
+    bio: "Sanchita leads our print, colour and surface development, working with our sampling room to turn textile ideas into finished pieces. She focuses on the details that separate a garment from a costume, and collaborates with the production team on embroidery and finishing to keep the craft consistent at every batch.",
   },
 ];
 
