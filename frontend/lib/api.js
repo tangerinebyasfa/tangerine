@@ -329,19 +329,6 @@ export const api = {
   updateCoupon: (id, body) => request(`/coupons/${encodeURIComponent(id)}`, { method: "PUT", body, authRequired: true }),
   deleteCoupon: (id) => request(`/coupons/${encodeURIComponent(id)}`, { method: "DELETE", authRequired: true }),
 
-  // Reviews
-  createReview: (body) => requestLocalApi("/api/reviews", { method: "POST", body, authRequired: true }),
-  getMyReviews: () => requestLocalApi("/api/reviews/mine", { authRequired: true }),
-  getReviews: async (params = {}) => {
-    const qs = new URLSearchParams();
-    if (params.productId) qs.set("productId", params.productId);
-    if (params.userId) qs.set("userId", params.userId);
-    if (params.verified === true || params.verified === false) qs.set("verified", String(params.verified));
-    const authRequired = Boolean(params.authRequired);
-    return requestLocalApi(`/api/reviews${qs.toString() ? `?${qs.toString()}` : ""}`, { authRequired });
-  },
-  deleteReview: (id) => requestLocalApi(`/api/reviews/${id}`, { method: "DELETE", authRequired: true }),
-
   // Users
   syncUser: async (body) => {
     return request(`/users/sync`, { method: "POST", body, authRequired: true });

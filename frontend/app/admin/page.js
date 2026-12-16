@@ -41,7 +41,7 @@ export default function AdminDashboard() {
     let active = true;
 
     (async () => {
-      const [productsResult, categoriesResult, ordersResult, notificationsResult, blogsResult, galleryResult, usersResult, reviewsResult, messagesResult] =
+      const [productsResult, categoriesResult, ordersResult, notificationsResult, blogsResult, galleryResult, usersResult, messagesResult] =
         await Promise.allSettled([
           api.getProducts(),
           api.getCategories(),
@@ -50,7 +50,6 @@ export default function AdminDashboard() {
           api.getBlogs(),
           api.getGalleryItems(),
           api.getAllUsers(),
-          api.getReviews({ authRequired: true }),
           db ? getDocs(collection(db, "messages")) : Promise.resolve({ docs: [] }),
         ]);
 
@@ -63,7 +62,6 @@ export default function AdminDashboard() {
       const blogs = toArray(blogsResult.status === "fulfilled" ? blogsResult.value : [], ["blogs", "data", "results"]);
       const gallery = toArray(galleryResult.status === "fulfilled" ? galleryResult.value : [], ["gallery", "items", "data", "results"]);
       const users = toArray(usersResult.status === "fulfilled" ? usersResult.value : [], ["users", "data", "results"]);
-      const reviews = toArray(reviewsResult.status === "fulfilled" ? reviewsResult.value : [], ["reviews", "data", "results"]);
       const messages = messagesResult.status === "fulfilled" ? messagesResult.value.docs || [] : [];
 
       setStats({
@@ -77,7 +75,6 @@ export default function AdminDashboard() {
         blogs: blogs.length,
         gallery: gallery.length,
         users: users.length,
-        reviews: reviews.length,
       });
     })();
 
@@ -99,7 +96,6 @@ export default function AdminDashboard() {
     { label: "Blogs", value: stats.blogs },
     { label: "Gallery", value: stats.gallery },
     { label: "Users", value: stats.users },
-    { label: "Reviews", value: stats.reviews },
   ];
 
   return (

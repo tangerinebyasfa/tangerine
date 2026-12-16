@@ -100,14 +100,6 @@ export default function TermsAndConditionsPage() {
           ],
         },
         {
-          title: "Customer Reviews & Content",
-          paragraphs: [
-            "If you submit a review, photograph, feedback or other content to Tangerine, you confirm that you have the necessary rights to provide that content and that it does not violate any law or third-party rights.",
-            "By submitting such content, you grant Tangerine permission to use, reproduce and display it for legitimate business and promotional purposes, subject to applicable law.",
-            "We may remove content that is unlawful, misleading, abusive or otherwise inappropriate."
-          ],
-        },
-        {
           title: "Third-Party Services",
           paragraphs: [
             "Our website may use third-party services including delivery partners, analytics providers and other technology services.",

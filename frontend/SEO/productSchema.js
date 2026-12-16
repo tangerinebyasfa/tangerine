@@ -49,27 +49,6 @@ export function createProductSchema(product, origin) {
     schema.image = images;
   }
 
-  const ratingValue = getNumericField(product, [
-    "ratingValue",
-    "averageRating",
-    "avgRating",
-    "rating",
-    "score",
-  ]);
-  const reviewCount = getNumericField(product, [
-    "reviewCount",
-    "ratingCount",
-    "totalReviews",
-    "reviewsCount",
-  ]) ?? (Array.isArray(product.reviews) ? product.reviews.length : null);
-
-  if (ratingValue !== null && reviewCount !== null) {
-    schema.aggregateRating = {
-      "@type": "AggregateRating",
-      ratingValue,
-      reviewCount,
-    };
-  }
 
   return schema;
 }

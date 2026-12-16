@@ -17,7 +17,6 @@ import {
   PencilLine,
   Plus,
   ShieldCheck,
-  Star,
   Trash2,
   Truck,
   UserRound,
@@ -212,8 +211,6 @@ function ProfileDashboard() {
   const [addressesLoading, setAddressesLoading] = useState(true);
   const [wishlistProducts, setWishlistProducts] = useState([]);
   const [wishlistLoading, setWishlistLoading] = useState(true);
-  const [reviewHistory, setReviewHistory] = useState([]);
-  const [reviewHistoryLoading, setReviewHistoryLoading] = useState(true);
   const [profileFormOpen, setProfileFormOpen] = useState(false);
   const [profileSaving, setProfileSaving] = useState(false);
   const [profileForm, setProfileForm] = useState(EMPTY_PROFILE_FORM);
@@ -307,51 +304,6 @@ function ProfileDashboard() {
       active = false;
     };
   }, [wishlistIdKey]);
-
-  useEffect(() => {
-    let active = true;
-
-    if (!user?.uid) {
-      setReviewHistory([]);
-      setReviewHistoryLoading(false);
-      return undefined;
-    }
-
-    setReviewHistoryLoading(true);
-    async function loadReviews() {
-      try {
-        const items = await api.getReviews({ userId: user.uid, authRequired: true });
-        if (!active) return;
-        setReviewHistory(Array.isArray(items) ? items : []);
-      } catch (error) {
-        console.error(error);
-        if (!active) return;
-
-        try {
-          const localItems = db
-            ? await getDocs(query(collection(db, "users", user.uid, "reviews"), orderBy("createdAt", "desc")))
-            : null;
-
-          const items = localItems
-            ? localItems.docs.map((reviewDoc) => ({ id: reviewDoc.id, ...reviewDoc.data() }))
-            : [];
-
-          setReviewHistory(Array.isArray(items) ? items : []);
-        } catch (fallbackError) {
-          console.error(fallbackError);
-          setReviewHistory([]);
-        }
-      } finally {
-        if (active) setReviewHistoryLoading(false);
-      }
-    }
-
-    loadReviews();
-
-    return () => {
-      active = false;
-    };
-  }, [user?.uid]);
 
   useEffect(() => {
     if (typeof window === "undefined") return undefined;
@@ -673,7 +625,6 @@ function ProfileDashboard() {
     // { key: "orders", label: "Orders", icon: Package2, active: activeSection === "orders" },
     // { key: "addresses", label: "Addresses", icon: MapPin, active: activeSection === "addresses" },
     { key: "wishlist", label: "Wishlist", icon: Heart, active: activeSection === "wishlist" },
-    { key: "reviews", label: "My Reviews", icon: Star, active: activeSection === "reviews" },
   ];
 
   function renderActiveSection() {
@@ -755,90 +706,6 @@ function ProfileDashboard() {
             </div>
           </div> */}
 
-          <div className="mt-6 border-t border-ink/10 pt-6">
-            <SectionHeader
-              title="Your Posted Reviews"
-              action={
-                <Link href="/products/all" className="inline-flex items-center gap-2 text-sm font-medium text-tangerine">
-                  Browse Products
-                  <ChevronRight className="h-4 w-4" />
-                </Link>
-              }
-            />
-            <p className="mb-4 text-sm leading-6 text-ink/55">
-              Reviews you have submitted on products will appear here, along with the product link, rating, and date.
-            </p>
-
-            {reviewHistoryLoading ? (
-              <div className="space-y-4">
-                {[0, 1, 2].map((index) => (
-                  <div key={index} className="h-28 animate-pulse border border-ink/10 bg-sand/60" />
-                ))}
-              </div>
-            ) : reviewHistory.length === 0 ? (
-              <div className="border border-dashed border-ink/10 bg-[#fffaf6] p-8 text-center">
-                <Star className="mx-auto h-8 w-8 text-tangerine/60" fill="currentColor" />
-                <p className="mt-4 font-display text-2xl text-ink">No reviews yet</p>
-                <p className="mt-2 text-sm leading-6 text-ink/55">
-                  Your product review history will appear here after you share feedback on an order.
-                </p>
-              </div>
-            ) : (
-              <div className="space-y-4">
-                {reviewHistory.map((review) => {
-                  const href = `/product/${review.productSlug || review.productId}`;
-
-                  return (
-                    <article
-                      key={review.id}
-                      className="grid gap-4 border border-ink/10 bg-[#fffaf6] p-4 md:grid-cols-[72px_minmax(0,1fr)_auto] md:items-center"
-                    >
-                      <Link href={href} className="block">
-                        <div className="relative h-18 w-18 overflow-hidden border border-ink/10 bg-paper">
-                          {review.productImage ? (
-                            <Image
-                              src={normalizeImageUrl(review.productImage)}
-                              alt={review.productName || "Review product"}
-                              fill
-                              className="object-cover"
-                              unoptimized={isGoogleDriveImageUrl(review.productImage)}
-                            />
-                          ) : (
-                            <div className="flex h-full items-center justify-center bg-sand text-[10px] uppercase tracking-[0.14em] text-ink/40">
-                              Review
-                            </div>
-                          )}
-                        </div>
-                      </Link>
-
-                      <div className="min-w-0">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <h3 className="truncate font-medium text-ink">{review.productName || "Product"}</h3>
-                          {review.purchaseVerified ? (
-                            <span className="inline-flex border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-medium uppercase tracking-[0.16em] text-emerald-700">
-                              Verified Purchase
-                            </span>
-                          ) : null}
-                        </div>
-                        <p className="mt-1 text-sm text-ink/45">{formatDate(review.createdAt)}</p>
-                        <div className="mt-3 border-l-2 border-tangerine/40 pl-3">
-                          <p className="text-[11px] uppercase tracking-[0.18em] text-ink/40">Your comment</p>
-                          <p className="mt-2 text-sm leading-6 text-ink/80">{review.comment || "No comment provided."}</p>
-                        </div>
-                      </div>
-
-                      <div className="flex flex-col items-start gap-2 md:items-end">
-                        <p className="text-sm font-medium text-ink">{review.rating}/5</p>
-                        <Link href={href} className="text-xs uppercase tracking-[0.18em] text-tangerine">
-                          View Product
-                        </Link>
-                      </div>
-                    </article>
-                  );
-                })}
-              </div>
-            )}
-          </div>
         </section>
       );
     }
@@ -1079,95 +946,6 @@ function ProfileDashboard() {
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
-                    </div>
-                  </article>
-                );
-              })}
-            </div>
-          )}
-        </section>
-      );
-    }
-
-    if (activeSection === "reviews") {
-      return (
-        <section className="border border-ink/10 bg-white/95 p-6 shadow-[0_18px_60px_rgba(17,17,17,0.06)] backdrop-blur">
-          <SectionHeader
-            title="My Reviews"
-            action={
-              <Link href="/products/all" className="inline-flex items-center gap-2 text-sm font-medium text-tangerine">
-                Browse Products
-                <ChevronRight className="h-4 w-4" />
-              </Link>
-            }
-          />
-          <p className="mb-4 text-sm leading-6 text-ink/55">
-            Your posted reviews, including the exact comment you wrote, appear here.
-          </p>
-
-          {reviewHistoryLoading ? (
-            <div className="space-y-4">
-              {[0, 1, 2].map((index) => (
-                <div key={index} className="h-28 animate-pulse border border-ink/10 bg-sand/60" />
-              ))}
-            </div>
-          ) : reviewHistory.length === 0 ? (
-            <div className="border border-dashed border-ink/10 bg-[#fffaf6] p-8 text-center">
-              <Star className="mx-auto h-8 w-8 text-tangerine/60" fill="currentColor" />
-              <p className="mt-4 font-display text-2xl text-ink">No reviews yet</p>
-              <p className="mt-2 text-sm leading-6 text-ink/55">
-                Your product review history will appear here after you share feedback on an order.
-              </p>
-            </div>
-          ) : (
-            <div className="space-y-4">
-              {reviewHistory.map((review) => {
-                const href = `/product/${review.productSlug || review.productId}`;
-
-                return (
-                  <article
-                    key={review.id}
-                    className="grid gap-4 border border-ink/10 bg-[#fffaf6] p-4 md:grid-cols-[72px_minmax(0,1fr)_auto] md:items-center"
-                  >
-                    <Link href={href} className="block">
-                      <div className="relative h-18 w-18 overflow-hidden border border-ink/10 bg-paper">
-                        {review.productImage ? (
-                          <Image
-                            src={normalizeImageUrl(review.productImage)}
-                            alt={review.productName || "Review product"}
-                            fill
-                            className="object-cover"
-                            unoptimized={isGoogleDriveImageUrl(review.productImage)}
-                          />
-                        ) : (
-                          <div className="flex h-full items-center justify-center bg-sand text-[10px] uppercase tracking-[0.14em] text-ink/40">
-                            Review
-                          </div>
-                        )}
-                      </div>
-                    </Link>
-
-                    <div className="min-w-0">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <h3 className="truncate font-medium text-ink">{review.productName || "Product"}</h3>
-                        {review.purchaseVerified ? (
-                          <span className="inline-flex border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-medium uppercase tracking-[0.16em] text-emerald-700">
-                            Verified Purchase
-                          </span>
-                        ) : null}
-                      </div>
-                      <p className="mt-1 text-sm text-ink/45">{formatDate(review.createdAt)}</p>
-                      <div className="mt-3 border-l-2 border-tangerine/40 pl-3">
-                        <p className="text-[11px] uppercase tracking-[0.18em] text-ink/40">Your comment</p>
-                        <p className="mt-2 text-sm leading-6 text-ink/80">{review.comment || "No comment provided."}</p>
-                      </div>
-                    </div>
-
-                    <div className="flex flex-col items-start gap-2 md:items-end">
-                      <p className="text-sm font-medium text-ink">{review.rating}/5</p>
-                      <Link href={href} className="text-xs uppercase tracking-[0.18em] text-tangerine">
-                        View Product
-                      </Link>
                     </div>
                   </article>
                 );

@@ -14,7 +14,6 @@ const links = [
   { href: "/admin/coupons", label: "Coupons" },
   { href: "/admin/reached-customers", label: "Reached Customers" },
   { href: "/admin/notifications", label: "Notifications" },
-  { href: "/admin/reviews", label: "Reviews" },
   { href: "/admin/users", label: "Users" },
 ];
 

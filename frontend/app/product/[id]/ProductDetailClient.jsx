@@ -20,16 +20,10 @@ import Spinner from "../../../components/ui/Spinner";
 import ProductCard from "../../../components/product/ProductCard";
 import ImageZoom from "../../../components/product/ImageZoom";
 import WishlistButton from "../../../components/wishlist/WishlistButton";
-import { Bell, Check, Copy, Headset, Star } from "lucide-react";
+import { Bell, Check, Copy, Headset } from "lucide-react";
 import { addProductNotification } from "../../../lib/notifications";
 
 const DEFAULT_SIZES = ["XS", "S", "M", "L", "XL"];
-
-function getReviewDate(value) {
-  const date = value?.toDate?.() || (value ? new Date(value) : null);
-  if (!date || Number.isNaN(date.getTime())) return "Recently";
-  return date.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
-}
 
 // Materials and wash care are stored as lists, so join them into readable text
 // instead of relying on the array being truthy (an empty list is truthy too).
@@ -43,22 +37,6 @@ function toPlainText(value) {
 
   if (value == null) return "";
   return String(value).trim();
-}
-
-function RatingStars({ rating = 0 }) {
-  return (
-    <div className="flex items-center gap-1">
-      {Array.from({ length: 5 }).map((_, index) => {
-        const active = index < Number(rating || 0);
-        return (
-          <Star
-            key={index}
-            className={`h-4 w-4 ${active ? "fill-tangerine text-tangerine" : "text-ink/20"}`}
-          />
-        );
-      })}
-    </div>
-  );
 }
 
 function CouponOffers({ coupons = [], loading, error }) {
@@ -136,10 +114,6 @@ export default function ProductDetailClient({ initialProduct = null, relatedProd
   const [size, setSize] = useState(null);
   const [color, setColor] = useState(null);
   const [openSection, setOpenSection] = useState("");
-  const [productReviews, setProductReviews] = useState([]);
-  const [productReviewsLoading, setProductReviewsLoading] = useState(true);
-  const [reviewForm, setReviewForm] = useState({ rating: 5, comment: "" });
-  const [reviewSubmitting, setReviewSubmitting] = useState(false);
   const [notifySubmitting, setNotifySubmitting] = useState(false);
   const [notifySent, setNotifySent] = useState(false);
   const [couponsLoading, setCouponsLoading] = useState(false);
@@ -229,34 +203,6 @@ export default function ProductDetailClient({ initialProduct = null, relatedProd
   }, [product?.images?.length]);
 
   useEffect(() => {
-    if (!product?.id) return undefined;
-
-    setProductReviewsLoading(true);
-    setNotifySent(false);
-    setNotifySubmitting(false);
-    let active = true;
-
-    api
-      .getReviews({ productId: product.id })
-      .then((items) => {
-        if (!active) return;
-        setProductReviews(Array.isArray(items) ? items : []);
-      })
-      .catch((error) => {
-        console.error(error);
-        if (active) setProductReviews([]);
-      })
-      .finally(() => {
-        if (active) setProductReviewsLoading(false);
-      });
-
-    return () => {
-      active = false;
-    };
-  }, [product?.id]);
-
-  useEffect(() => {
-    setReviewForm({ rating: 5, comment: "" });
     setNotifySubmitting(false);
     setNotifySent(false);
   }, [product?.id]);
@@ -298,11 +244,6 @@ export default function ProductDetailClient({ initialProduct = null, relatedProd
   const discountPercent = hasCompareAtPrice
     ? Math.round(((product.compareAtPrice - product.price) / product.compareAtPrice) * 100)
     : 0;
-  const reviewCount = productReviews.length;
-  const averageRating =
-    reviewCount > 0
-      ? (productReviews.reduce((sum, review) => sum + Number(review.rating || 0), 0) / reviewCount).toFixed(1)
-      : null;
   function getSizeOptions(productData) {
     const selectedSizes = new Set(
       Array.isArray(productData?.sizes) ? productData.sizes.map((size) => String(size).trim()) : []
@@ -372,44 +313,6 @@ export default function ProductDetailClient({ initialProduct = null, relatedProd
       toast.error(error instanceof Error ? error.message : "Could not save notification");
     } finally {
       setNotifySubmitting(false);
-    }
-  }
-
-  async function handleSubmitReview(event) {
-    event.preventDefault();
-
-    if (!user) {
-      toast.error("Please sign in to add a review");
-      return;
-    }
-
-    const comment = String(reviewForm.comment || "").trim();
-    const rating = Number(reviewForm.rating);
-
-    if (!rating || rating < 1 || rating > 5) {
-      toast.error("Choose a rating between 1 and 5");
-      return;
-    }
-
-    if (comment.length < 3) {
-      toast.error("Please write a short review comment");
-      return;
-    }
-
-    setReviewSubmitting(true);
-    try {
-      const createdReview = await api.createReview({
-        productId: product.id,
-        rating,
-        comment,
-      });
-      setProductReviews((current) => [createdReview, ...current.filter((review) => review.id !== createdReview.id)]);
-      setReviewForm({ rating: 5, comment: "" });
-      toast.success("Review posted");
-    } catch (error) {
-      toast.error(error.message || "Could not submit review");
-    } finally {
-      setReviewSubmitting(false);
     }
   }
 
@@ -596,138 +499,6 @@ export default function ProductDetailClient({ initialProduct = null, relatedProd
         </div>
       </div>
 
-      <section className="mt-10 border border-ink/10 bg-[#fffaf6] p-5">
-        <div className="mb-5">
-          <p className="eyebrow">Customer Reviews</p>
-          <div className="mt-2 flex flex-wrap items-center gap-3">
-            <h2 className="font-display text-3xl text-ink">What shoppers say</h2>
-          </div>
-        </div>
-
-        <div className="mb-5 flex flex-wrap items-center gap-3">
-          {averageRating ? (
-            <span className="inline-flex items-center gap-2 border border-ink/10 bg-white px-3 py-1 text-sm text-ink/70">
-              <RatingStars rating={Math.round(Number(averageRating))} />
-              {averageRating} / 5
-            </span>
-          ) : null}
-          <p className="text-sm uppercase tracking-[0.2em] text-ink/45">
-            {reviewCount} {reviewCount === 1 ? "review" : "reviews"}
-          </p>
-        </div>
-
-        {user ? (
-          <form onSubmit={handleSubmitReview} className="space-y-4">
-            <div className="flex flex-wrap items-center gap-3">
-              <p className="text-sm uppercase tracking-[0.18em] text-ink/45">Your rating</p>
-              <div className="flex items-center gap-2">
-                {[1, 2, 3, 4, 5].map((value) => (
-                  <button
-                    key={value}
-                    type="button"
-                    onClick={() => setReviewForm((current) => ({ ...current, rating: value }))}
-                    className="transition-transform hover:scale-110"
-                    aria-label={`Rate ${value} star${value > 1 ? "s" : ""}`}
-                  >
-                    <Star
-                      className={`h-5 w-5 ${reviewForm.rating >= value ? "fill-tangerine text-tangerine" : "text-ink/20"}`}
-                    />
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <textarea
-              value={reviewForm.comment}
-              onChange={(event) => setReviewForm((current) => ({ ...current, comment: event.target.value }))}
-              rows={4}
-              placeholder={`Share your thoughts on ${product.name}...`}
-              className="w-full border border-ink/10 bg-white px-4 py-3 text-sm text-ink outline-none transition-colors focus:border-tangerine"
-            />
-
-            <div className="space-y-4">
-              <p className="text-sm leading-6 text-ink/50">
-                Reviews are linked to completed orders and the verified badge appears only when applicable.
-              </p>
-              <Button type="submit" loading={reviewSubmitting} className="w-full px-6">
-                Post Review
-              </Button>
-            </div>
-          </form>
-        ) : (
-          <div className="border border-dashed border-ink/10 bg-white p-5 text-sm text-ink/65">
-            <Link href="/signin" className="font-medium text-tangerine">
-              Sign in
-            </Link>{" "}
-            to add your own review.
-          </div>
-        )}
-      </section>
-
-      <section className="mt-6 pt-4">
-        {productReviewsLoading ? (
-          <div className="grid gap-4 sm:grid-cols-2">
-            {[0, 1, 2, 3].map((index) => (
-              <div key={index} className="h-40 animate-pulse border border-ink/10 bg-sand/60" />
-            ))}
-          </div>
-        ) : reviewCount === 0 ? (
-          <div className="border border-dashed border-ink/10 bg-[#fffaf6] p-8 text-center">
-            <p className="font-display text-2xl text-ink">No reviews yet</p>
-            <p className="mt-2 text-sm leading-6 text-ink/55">
-              Be the first to share how this product fits, feels, and wears.
-            </p>
-          </div>
-        ) : (
-          <div className="max-h-[780px] overflow-y-auto pr-1">
-            <div className="grid gap-4 sm:grid-cols-2">
-              {productReviews.map((review) => {
-                const avatarLetter = (review.userName || review.userEmail || "U").charAt(0).toUpperCase();
-
-                return (
-                  <article key={review.id} className="border border-ink/10 bg-white p-4">
-                    <div className="flex items-start gap-4">
-                      <div className="relative h-11 w-11 shrink-0 overflow-hidden border border-ink/10 bg-[#fff4eb]">
-                        {review.userPhotoURL ? (
-                          <Image
-                            src={normalizeImageUrl(review.userPhotoURL)}
-                            alt={review.userName || "Reviewer"}
-                            fill
-                            className="object-cover"
-                            unoptimized={isGoogleDriveImageUrl(review.userPhotoURL)}
-                          />
-                        ) : (
-                          <div className="flex h-full items-center justify-center font-medium text-tangerine">
-                            {avatarLetter}
-                          </div>
-                        )}
-                      </div>
-
-                      <div className="min-w-0 flex-1">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <p className="font-medium text-ink">{review.userName || "Customer"}</p>
-                          {review.purchaseVerified ? (
-                            <span className="inline-flex border border-emerald-200 bg-emerald-50 px-2 py-1 text-[10px] font-medium uppercase tracking-[0.16em] text-emerald-700">
-                              Verified Purchase
-                            </span>
-                          ) : null}
-                        </div>
-                        <div className="mt-2 flex flex-wrap items-center gap-3">
-                          <RatingStars rating={review.rating} />
-                          <span className="text-xs uppercase tracking-[0.18em] text-ink/40">
-                            {getReviewDate(review.createdAt)}
-                          </span>
-                        </div>
-                        <p className="mt-3 whitespace-pre-line text-sm leading-7 text-ink/70">{review.comment}</p>
-                      </div>
-                    </div>
-                  </article>
-                );
-              })}
-            </div>
-          </div>
-        )}
-      </section>
     </>
   );
 
@@ -832,74 +603,6 @@ export default function ProductDetailClient({ initialProduct = null, relatedProd
               </div>
             </div>
 
-            <section className="hidden lg:block mt-10 border border-ink/10 bg-[#fffaf6] p-6">
-              <div className="mb-5">
-                <p className="eyebrow">Customer Reviews</p>
-                <div className="mt-2 flex flex-wrap items-center gap-3">
-                  <h2 className="font-display text-3xl text-ink">What shoppers say</h2>
-                </div>
-              </div>
-
-              <div className="mb-5 flex flex-wrap items-center gap-3">
-                {averageRating ? (
-                  <span className="inline-flex items-center gap-2 border border-ink/10 bg-white px-3 py-1 text-sm text-ink/70">
-                    <RatingStars rating={Math.round(Number(averageRating))} />
-                    {averageRating} / 5
-                  </span>
-                ) : null}
-                <p className="text-sm uppercase tracking-[0.2em] text-ink/45">
-                  {reviewCount} {reviewCount === 1 ? "review" : "reviews"}
-                </p>
-              </div>
-
-              {user ? (
-                <form onSubmit={handleSubmitReview} className="space-y-4">
-                  <div className="flex flex-wrap items-center gap-3">
-                    <p className="text-sm uppercase tracking-[0.18em] text-ink/45">Your rating</p>
-                    <div className="flex items-center gap-2">
-                      {[1, 2, 3, 4, 5].map((value) => (
-                        <button
-                          key={value}
-                          type="button"
-                          onClick={() => setReviewForm((current) => ({ ...current, rating: value }))}
-                          className="transition-transform hover:scale-110"
-                          aria-label={`Rate ${value} star${value > 1 ? "s" : ""}`}
-                        >
-                          <Star
-                            className={`h-5 w-5 ${reviewForm.rating >= value ? "fill-tangerine text-tangerine" : "text-ink/20"}`}
-                          />
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  <textarea
-                    value={reviewForm.comment}
-                    onChange={(event) => setReviewForm((current) => ({ ...current, comment: event.target.value }))}
-                    rows={5}
-                    placeholder={`Share your thoughts on ${product.name}...`}
-                    className="w-full border border-ink/10 bg-white px-4 py-3 text-sm text-ink outline-none transition-colors focus:border-tangerine"
-                  />
-
-                  <div className="space-y-4">
-                    <p className="text-sm leading-6 text-ink/50">
-                      Reviews are linked to completed orders and the verified badge appears only when applicable.
-                    </p>
-                    <Button type="submit" loading={reviewSubmitting} className="w-full px-6">
-                      Post Review
-                    </Button>
-                  </div>
-                </form>
-              ) : (
-                <div className="border border-dashed border-ink/10 bg-white p-5 text-sm text-ink/65">
-                  <Link href="/signin" className="font-medium text-tangerine">
-                    Sign in
-                  </Link>{" "}
-                  to add your own review.
-                </div>
-              )}
-            </section>
-
             <div className="lg:hidden">
               {productInfoPanel}
             </div>
@@ -997,76 +700,6 @@ export default function ProductDetailClient({ initialProduct = null, relatedProd
                   );
                 })}
               </div>
-
-              <section className="mt-6 pt-4">
-                {productReviewsLoading ? (
-                  <div className="grid gap-4 sm:grid-cols-2">
-                    {[0, 1, 2, 3].map((index) => (
-                      <div key={index} className="h-40 animate-pulse border border-ink/10 bg-sand/60" />
-                    ))}
-                  </div>
-                ) : reviewCount === 0 ? (
-                  <div className="border border-dashed border-ink/10 bg-[#fffaf6] p-8 text-center">
-                    <p className="font-display text-2xl text-ink">No reviews yet</p>
-                    <p className="mt-2 text-sm leading-6 text-ink/55">
-                      Be the first to share how this product fits, feels, and wears.
-                    </p>
-                  </div>
-                ) : (
-                  <div className="max-h-[780px] overflow-y-auto pr-1">
-                    <div className="grid gap-4 sm:grid-cols-2">
-                      {productReviews.map((review) => {
-                        const avatarLetter = (review.userName || review.userEmail || "U").charAt(0).toUpperCase();
-
-                        return (
-                          <article
-                            key={review.id}
-                            className="border border-ink/10 bg-white p-4 shadow-[0_10px_24px_rgba(0,0,0,0.03)]"
-                          >
-                            <div className="flex items-start gap-4">
-                              <div className="relative h-11 w-11 shrink-0 overflow-hidden border border-ink/10 bg-[#fff4eb]">
-                                {review.userPhotoURL ? (
-                                  <Image
-                                    src={normalizeImageUrl(review.userPhotoURL)}
-                                    alt={review.userName || "Reviewer"}
-                                    fill
-                                    className="object-cover"
-                                    unoptimized={isGoogleDriveImageUrl(review.userPhotoURL)}
-                                  />
-                                ) : (
-                                  <div className="flex h-full items-center justify-center font-medium text-tangerine">
-                                    {avatarLetter}
-                                  </div>
-                                )}
-                              </div>
-
-                              <div className="min-w-0 flex-1">
-                                <div className="flex flex-wrap items-center gap-2">
-                                  <p className="font-medium text-ink">{review.userName || "Customer"}</p>
-                                  {review.purchaseVerified ? (
-                                    <span className="inline-flex border border-emerald-200 bg-emerald-50 px-2 py-1 text-[10px] font-medium uppercase tracking-[0.16em] text-emerald-700">
-                                      Verified Purchase
-                                    </span>
-                                  ) : null}
-                                </div>
-                                <div className="mt-2 flex flex-wrap items-center gap-3">
-                                  <RatingStars rating={review.rating} />
-                                  <span className="text-xs uppercase tracking-[0.18em] text-ink/40">
-                                    {getReviewDate(review.createdAt)}
-                                  </span>
-                                </div>
-                                <p className="mt-3 whitespace-pre-line text-sm leading-7 text-ink/70">
-                                  {review.comment}
-                                </p>
-                              </div>
-                            </div>
-                          </article>
-                        );
-                      })}
-                    </div>
-                  </div>
-                )}
-              </section>
 
             </div>
           </div>
