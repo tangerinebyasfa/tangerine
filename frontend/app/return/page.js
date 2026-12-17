@@ -4,35 +4,19 @@ export default function ReturnsPolicyPage() {
   return (
     <PolicyPage
       eyebrow="Help"
-      title="Returns Policy"
-      description="This page explains when returns are accepted and how to request one."
-      effectiveDate="August 31, 2026"
+      title="Return & Exchange Policy"
       sections={[
         {
-          title: "Return Eligibility",
+          title: "Final Sales",
           paragraphs: [
-            "Submit a standard return or exchange request within 7 days of delivery. Items must be unused, with their original tags and packaging, and remain subject to store review.",
-            "Items that are damaged through normal wear, altered, washed, or missing tags may not be eligible.",
+            "At Tangerine Fashion World, all sales are final, and we do not accept returns or exchanges once goods are sold.",
+            "Because each piece is carefully inspected before dispatch, we encourage you to review size charts, product descriptions, and fabric details thoroughly before placing your order.",
           ],
         },
         {
-          title: "How to Request a Return",
+          title: "Damaged or Incorrect Items",
           paragraphs: [
-            "Sign in, open your order from your profile, and use Returns & exchanges to select a purchased item and describe the reason. Each request covers all units in that purchased line.",
-            "Follow your request status and the store's instructions on the order page. Wait for approval before sending anything back. Contact support if you cannot submit a request online.",
-          ],
-        },
-        {
-          title: "Refunds and Exchanges",
-          paragraphs: [
-            "Approved refunds cover the original item price after its share of any order discount; the original shipping charge is excluded from standard item refunds. Refunds are confirmed by the store after receipt and inspection.",
-            "Exchanges are for a different size or colour of the same product, subject to stock and approval. Courier and tracking details appear on your request when the replacement is shipped.",
-          ],
-        },
-        {
-          title: "Non-Returnable Items",
-          paragraphs: [
-            "Certain sale items, hygiene-sensitive products, or final sale items may not be eligible for return unless required by law.",
+            "In the rare event that you receive a damaged or incorrect item, please contact our customer support team within 24 hours of delivery with your order details and clear photos or an unboxing video so we can assist you.",
           ],
         },
       ]}

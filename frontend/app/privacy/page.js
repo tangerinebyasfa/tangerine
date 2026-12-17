@@ -3,7 +3,7 @@ import PolicyPage from "../../components/policy/PolicyPage";
 export default function PrivacyPolicyPage() {
   return (
     <PolicyPage
-      eyebrow="Legal"
+      eyebrow="Help"
       title="Privacy Policy"
       // description="This page explains how we collect, use, and protect your personal information."
       effectiveDate="August 31, 2026"
