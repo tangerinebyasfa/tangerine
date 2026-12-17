@@ -26,6 +26,13 @@ const teamMembers = [
     image: "/Images/about/harshada_Design.png",
     bio: "Sanchita leads our print, colour and surface development, working with our sampling room to turn textile ideas into finished pieces. She focuses on the details that separate a garment from a costume, and collaborates with the production team on embroidery and finishing to keep the craft consistent at every batch.",
   },
+  {
+    id: "sanchita-vishwakarma",
+    name: "Miss. Sanchita Vishwakarma",
+    role: "Fashion Designer",
+    image: "/Images/about/designer.jpeg",
+    bio: "A fashion designer specializing in Western wear, she graduated from NIFT Hyderabad and brings 5.5 years of industry experience across export houses, artisan collaborations, and a women’s formal wear brand. At Tangerine, she combines contemporary aesthetics, thoughtful detailing, and a strong understanding of garment construction to create versatile, modern styles.",
+  },
 ];
 
 function TeamMemberModal({ member, onClose }) {
@@ -115,11 +122,11 @@ export default function TeamSection() {
         </h2>
         <div aria-hidden="true" className="mx-auto mt-4 h-0.5 w-10 bg-tangerine" />
       </div>
-      <ul className="relative mx-auto mt-8 grid max-w-xl grid-cols-1 gap-8 min-[380px]:grid-cols-2 min-[768px]:grid-cols-3 sm:gap-16">
-        {teamMembers.map((member, index) => (
+      <ul className="relative mx-auto mt-8 flex max-w-5xl gap-6 overflow-x-auto pb-4 sm:gap-10">
+        {teamMembers.map((member) => (
           <li
             key={member.id}
-            className={`min-w-0 text-center ${index === teamMembers.length - 1 ? "min-[380px]:max-md:col-span-2" : ""}`}
+            className="min-w-40 flex-1 text-center sm:min-w-44"
           >
             <button
               type="button"

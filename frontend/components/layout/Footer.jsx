@@ -25,8 +25,8 @@ const supportLinks = [
   // { href: "/faq", label: "FAQ" },
   // { href: "/termsandcondition", label: "Terms & Conditions" },
   { href: "/privacy", label: "Privacy Policy" },
-  { href: "/return", label: "Return & Exchange Policy" },
   { href: "/shippingpolicy", label: "Shipping Policy" },
+  { href: "/return", label: "Return & Exchange Policy" },
 ];
 
 const socialItems = [
